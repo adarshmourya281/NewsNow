@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Gallery - News Now Media</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-gray-100 font-sans text-gray-800">
+
+  <!-- Navbar -->
+  <header class="bg-white shadow sticky top-0 z-50">
+
+    <div class="container mx-auto flex justify-between items-center py-4 px-6">
+
+      <!-- Logo -->
+      <div class="flex items-center space-x-2">
+        <img src="/images/newsnow-logo.png" alt="Logo" class="h-10">
+      </div>
+
+      <!-- Navigation -->
+      <nav class="hidden md:flex space-x-6 font-medium">
+
+        <a href="index.html" class="hover:text-orange-600 transition">
+          Home
+        </a>
+
+        <a href="index.html#about" class="hover:text-orange-600 transition">
+          About
+        </a>
+
+        <a href="index.html#services" class="hover:text-orange-600 transition">
+          Services
+        </a>
+
+        <a href="index.html#team" class="hover:text-orange-600 transition">
+          Team
+        </a>
+
+        <a href="gallery.html" class="text-orange-600 font-semibold">
+          Gallery
+        </a>
+
+        <a href="index.html#contact" class="hover:text-orange-600 transition">
+          Contact
+        </a>
+
+      </nav>
+
+    </div>
+
+  </header>
+
+  <!-- Header Section -->
+  <section class="bg-white py-14 shadow-sm">
+
+    <div class="container mx-auto px-6 text-center">
+
+      <h1 class="text-4xl md:text-5xl font-bold text-orange-500 mb-4">
+        Seminars & Conference Gallery
+      </h1>
+
+      <p class="text-gray-600 text-lg">
+        Facebook Embedded Media Posts & Activities
+      </p>
+
+    </div>
+
+  </section>
+
+  <!-- Filter Section -->
+  <section class="py-8">
+
+    <div class="w-[90%] mx-auto bg-white p-6 rounded-2xl shadow">
+
+      <div class="flex flex-col lg:flex-row gap-6 lg:items-center lg:justify-between">
+
+        <!-- Left -->
+        <div>
+
+          <h2 class="text-2xl font-bold text-gray-800">
+            Filter Gallery
+          </h2>
+
+          <p class="text-gray-500 mt-1">
+            Filter posts by Country, State, Year & Date
+          </p>
+
+        </div>
+
+        <!-- Filters -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full lg:w-auto">
+
+          <!-- Country -->
+          <select
+            id="countryFilter"
+            class="border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+          >
+            <option value="">All Countries</option>
+            <option value="India">India</option>
+            <option value="USA">USA</option>
+            <option value="UK">UK</option>
+          </select>
+
+          <!-- State -->
+          <select
+            id="stateFilter"
+            class="border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+          >
+            <option value="">All States</option>
+            <option value="Telangana">Telangana</option>
+            <option value="Odisha">Odisha</option>
+            <option value="Delhi">Delhi</option>
+          </select>
+
+          <!-- Year -->
+          <select
+            id="yearFilter"
+            class="border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+          >
+            <option value="">All Years</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+          </select>
+
+          <!-- Date -->
+          <input
+            type="date"
+            id="dateFilter"
+            class="border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+          >
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Gallery Section -->
+  <section class="pb-12">
+
+    <div
+      id="galleryContainer"
+      class="w-[90%] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8"
+    >
+    </div>
+
+  </section>
+
+  <!-- Firebase Script -->
+  <script type="module">
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      query,
+      orderBy
+    }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase Config
+    const firebaseConfig = {
+
+      apiKey: "AIzaSyChKt22sUZlAZ1LeYzgNx1PS-7xSGgW0o",
+
+      authDomain: "news-now-media.firebaseapp.com",
+
+      projectId: "news-now-media",
+
+      storageBucket: "news-now-media.firebasestorage.app",
+
+      messagingSenderId: "627346332398",
+
+      appId: "1:627346332398:web:4d6e2ae87ccb68e36131ff"
+
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+
+    const db = getFirestore(app);
+
+    // Elements
+    const galleryContainer =
+    document.getElementById('galleryContainer');
+
+    const countryFilter =
+    document.getElementById('countryFilter');
+
+    const stateFilter =
+    document.getElementById('stateFilter');
+
+    const yearFilter =
+    document.getElementById('yearFilter');
+
+    const dateFilter =
+    document.getElementById('dateFilter');
+
+    let allPosts = [];
+
+    // Load Posts
+    async function loadPosts() {
+
+      const q = query(
+        collection(db, "posts"),
+        orderBy("createdAt", "desc")
+      );
+
+      const querySnapshot = await getDocs(q);
+
+      allPosts = [];
+
+      querySnapshot.forEach((doc) => {
+
+        allPosts.push(doc.data());
+
+      });
+
+      displayPosts(allPosts);
+
+    }
+
+    // Display Posts
+    function displayPosts(posts){
+
+      galleryContainer.innerHTML = "";
+
+      if(posts.length === 0){
+
+        galleryContainer.innerHTML = `
+
+          <div class="col-span-2 text-center bg-white rounded-2xl shadow p-10">
+
+            <h2 class="text-2xl font-bold text-gray-700 mb-2">
+              No Posts Found
+            </h2>
+
+            <p class="text-gray-500">
+              Try changing filters
+            </p>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+      posts.forEach((post) => {
+
+        let card = document.createElement('div');
+
+        card.className =
+        'bg-white p-6 rounded-2xl shadow hover:shadow-xl transition duration-300';
+
+        card.innerHTML = `
+
+          <!-- Post Header -->
+          <div class="flex justify-between items-start mb-4">
+
+            <div>
+
+              <h2 class="text-3xl font-bold text-gray-800 mb-2">
+                ${post.title}
+              </h2>
+
+              
+            </div>
+
+          </div>
+
+          <!-- Description -->
+          <div class="text-gray-600 leading-7 mb-5">
+            ${post.description || ''}
+          </div>
+
+          <!-- Facebook Embed -->
+          <div class="overflow-hidden rounded-2xl border border-gray-200">
+            ${post.embedCode}
+          </div>
+
+        `;
+
+        galleryContainer.appendChild(card);
+
+      });
+
+    }
+
+    // Apply Filters
+    function applyFilters(){
+
+      let filteredPosts = allPosts.filter((post) => {
+        // Helper for partial, case-insensitive match
+        function matchFlexible(field, value) {
+          if (!value) return true;
+          if (!field) return false;
+          return field.toLowerCase().includes(value.toLowerCase());
+        }
+
+        // Country: exact or partial match in country/title/description
+        let matchCountry =
+          !countryFilter.value ||
+          matchFlexible(post.country, countryFilter.value) ||
+          matchFlexible(post.title, countryFilter.value) ||
+          matchFlexible(post.description, countryFilter.value);
+
+        // State: exact or partial match in state/title/description
+        let matchState =
+          !stateFilter.value ||
+          matchFlexible(post.state, stateFilter.value) ||
+          matchFlexible(post.title, stateFilter.value) ||
+          matchFlexible(post.description, stateFilter.value);
+
+        // Year: exact match or found in title/description
+        let matchYear =
+          !yearFilter.value ||
+          String(post.year) === yearFilter.value ||
+          matchFlexible(post.title, yearFilter.value) ||
+          matchFlexible(post.description, yearFilter.value);
+
+        // Date: exact match
+        let matchDate =
+          !dateFilter.value ||
+          post.date === dateFilter.value;
+
+        return (
+          matchCountry &&
+          matchState &&
+          matchYear &&
+          matchDate
+        );
+      });
+
+      displayPosts(filteredPosts);
+    }
+
+    // Event Listeners
+    countryFilter.addEventListener(
+      "change",
+      applyFilters
+    );
+
+    stateFilter.addEventListener(
+      "change",
+      applyFilters
+    );
+
+    yearFilter.addEventListener(
+      "change",
+      applyFilters
+    );
+
+    dateFilter.addEventListener(
+      "change",
+      applyFilters
+    );
+
+    // Load Data
+    loadPosts();
+
+  </script>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-300 py-8 mt-10">
+
+    <div class="container mx-auto px-6 md:flex md:justify-between gap-10">
+
+      <!-- Logo -->
+      <div class="mb-8 md:mb-0">
+
+        <img
+          src="/images/newsnow-logo.png"
+          alt="Logo"
+          class="h-10 mb-3"
+        >
+
+        <p>
+          Media Services Pvt. Ltd.
+        </p>
+
+      </div>
+
+      <!-- Quick Links -->
+      <div class="mb-8 md:mb-0">
+
+        <h3 class="font-semibold text-orange-500 mb-3">
+          Quick Links
+        </h3>
+
+        <ul class="space-y-2">
+
+          <li>
+            <a href="index.html" class="hover:text-orange-500 transition">
+              Home
+            </a>
+          </li>
+
+          <li>
+            <a href="index.html#about" class="hover:text-orange-500 transition">
+              About Us
+            </a>
+          </li>
+
+          <li>
+            <a href="index.html#services" class="hover:text-orange-500 transition">
+              Services
+            </a>
+          </li>
+
+          <li>
+            <a href="index.html#team" class="hover:text-orange-500 transition">
+              Our Team
+            </a>
+          </li>
+
+          <li>
+            <a href="index.html#contact" class="hover:text-orange-500 transition">
+              Contact
+            </a>
+          </li>
+
+        </ul>
+
+      </div>
+
+      <!-- Services -->
+      <div class="mb-8 md:mb-0">
+
+        <h3 class="font-semibold text-orange-500 mb-3">
+          Services
+        </h3>
+
+        <ul class="space-y-2">
+
+          <li>
+            <a href="index.html#realtime" class="hover:text-orange-500 transition">
+              Real-Time News
+            </a>
+          </li>
+
+          <li>
+            <a href="index.html#videoclipping" class="hover:text-orange-500 transition">
+              Video Clipping
+            </a>
+          </li>
+
+          <li>
+            <a href="index.html#library" class="hover:text-orange-500 transition">
+              Library Services
+            </a>
+          </li>
+
+          <li>
+            <a href="index.html#eventaggregation" class="hover:text-orange-500 transition">
+              Event Aggregation
+            </a>
+          </li>
+
+          <li>
+            <a href="index.html#multichannel" class="hover:text-orange-500 transition">
+              Multi-Channel Support
+            </a>
+          </li>
+
+        </ul>
+
+      </div>
+
+      <!-- Contact -->
+      <div>
+
+        <h3 class="font-semibold text-orange-500 mb-3">
+          Contact Info
+        </h3>
+
+        <p class="leading-7">
+          News Now Media Services Pvt. Ltd.<br>
+          Habsiguda, Hyderabad, TS 500036
+        </p>
+
+      </div>
+
+    </div>
+
+    <p class="text-center text-gray-500 mt-8">
+      © 2025 News Now Media Services Pvt. Ltd. All rights reserved.
+    </p>
+
+  </footer>
+
+</body>
+</html>
