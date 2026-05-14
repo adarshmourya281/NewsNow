@@ -160,7 +160,10 @@
           alt="Logo"
           class="h-10 mb-3"
         >
-        <a href="index.html" style="display:block;position:absolute;top:0;left:0;width:100%;height:100%;z-index:10;"></a>
+        <!-- Make logo clickable, but do not overlay the entire footer -->
+        <a href="index.html" style="display:inline-block;position:relative;z-index:10;margin-top:-48px;margin-bottom:16px;width:fit-content;">
+          <span style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:10;"></span>
+        </a>
 
         <p>
           Media Services Pvt. Ltd.
