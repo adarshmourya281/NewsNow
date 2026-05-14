@@ -1,182 +1,138 @@
-# admin.html
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Add Facebook Post</title>
 
-    <title>Admin Panel - Add Facebook Post</title>
-
-    <style>
-
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-        }
-
-        body{
-            font-family:Arial, sans-serif;
-            background:#f4f4f4;
-            padding:40px;
-        }
-
-        .container{
-            max-width:900px;
-            margin:auto;
-            background:white;
-            padding:30px;
-            border-radius:15px;
-            box-shadow:0 0 10px rgba(0,0,0,0.1);
-        }
-
-        h1{
-            text-align:center;
-            margin-bottom:30px;
-            color:#ff6600;
-        }
-
-        input,
-        textarea{
-            width:100%;
-            padding:15px;
-            margin-bottom:20px;
-            border:1px solid #ccc;
-            border-radius:10px;
-            font-size:16px;
-        }
-
-        textarea{
-            min-height:180px;
-            resize:vertical;
-        }
-
-        button{
-            width:100%;
-            padding:15px;
-            border:none;
-            background:#111;
-            color:white;
-            font-size:18px;
-            border-radius:10px;
-            cursor:pointer;
-            transition:0.3s;
-        }
-
-        button:hover{
-            background:#ff6600;
-        }
-
-    </style>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
 </head>
-<body>
 
-    <div class="container">
+<body class="bg-gray-100 min-h-screen py-10 px-4">
 
-        <h1>Add Facebook Embed Post</h1>
+  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg p-8">
 
-        <input type="text" id="title" placeholder="Enter Event Title">
-
-        <input type="text" id="description" placeholder="Enter Short Description">
-
-        <textarea id="embedCode" placeholder="Paste Facebook Embed Code Here"></textarea>
-
-        <button onclick="addPost()">
-            Add Post To Gallery
-        </button>
+    <h1 class="text-3xl font-bold text-center text-orange-500 mb-8">
+      <a href="index.html"><img src="/images/newslogo.png" alt="Logo" class="h-10 mx-auto mb-4"></a>
+      Add Facebook Embed Post
+    </h1>
 
 
-        <br><br>
+    <!-- Title -->
+    <input
+      type="text"
+      id="title"
+      placeholder="Enter Event Title"
+      class="w-full p-4 mb-5 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-orange-400"
+    >
 
-<button onclick="window.location.href='gallery.html'">
-    View Gallery
-</button>
+    <!-- Country -->
+    <input
+      type="text"
+      id="country"
+      placeholder="Enter Country Name"
+      class="w-full p-4 mb-5 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-orange-400"
+    >
 
-    </div>
+    <!-- Date -->
+    <input
+      type="date"
+      id="date"
+      class="w-full p-4 mb-5 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-orange-400"
+    >
+
+    <!-- Embed Code -->
+    <textarea
+      id="embedCode"
+      placeholder="Paste Facebook Embed Code Here"
+      class="w-full min-h-[220px] p-4 mb-6 border border-gray-300 rounded-xl outline-none resize-y focus:ring-2 focus:ring-orange-400"
+    ></textarea>
+
+    <!-- Add Button -->
+    <button
+      onclick="addPost()"
+      class="w-full bg-black text-white py-4 rounded-xl text-lg font-semibold hover:bg-orange-500 transition duration-300"
+    >
+      Add Post To Gallery
+    </button>
+
+    <!-- View Gallery Button -->
+    <button
+      onclick="window.location.href='gallery.html'"
+      class="w-full mt-4 bg-orange-500 text-white py-4 rounded-xl text-lg font-semibold hover:bg-black transition duration-300"
+    >
+      View Gallery
+    </button>
+
+  </div>
 
 
-   <script type="module">
+  <script type="module">
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-import {
-    getFirestore,
-    collection,
-    addDoc
-}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc
+    }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig = {
+    const firebaseConfig = {
 
-  apiKey: "AIzaSyChKt22sUZlAZ1LeYzgNx1PS-7xSGgW0o",
+      apiKey: "YOUR_API_KEY",
 
-  authDomain: "news-now-media.firebaseapp.com",
+      authDomain: "news-now-media.firebaseapp.com",
 
-  projectId: "news-now-media",
+      projectId: "news-now-media",
 
-  storageBucket: "news-now-media.firebasestorage.app",
+      storageBucket: "news-now-media.firebasestorage.app",
 
-  messagingSenderId: "627346332398",
+      messagingSenderId: "627346332398",
 
-  appId: "1:627346332398:web:4d6e2ae87ccb68e36131ff"
+      appId: "1:627346332398:web:4d6e2ae87ccb68e36131ff"
 
-};
+    };
 
-const app = initializeApp(firebaseConfig);
+    const app = initializeApp(firebaseConfig);
 
-const db = getFirestore(app);
+    const db = getFirestore(app);
 
-window.addPost = async function(){
+    window.addPost = async function(){
 
-    let title = document.getElementById('title').value;
+      let title = document.getElementById('title').value;
+      let country = document.getElementById('country').value;
+      let date = document.getElementById('date').value;
+      let embedCode = document.getElementById('embedCode').value;
 
-    let description = document.getElementById('description').value;
-
-    let embedCode = document.getElementById('embedCode').value;
-
-    if(title === '' || description === '' || embedCode === ''){
-
+      if(title === '' || country === '' || date === '' || embedCode === ''){
         alert('Please fill all fields');
-
         return;
+      }
 
-    }
-
-    try{
-
+      try{
         await addDoc(collection(db, "posts"), {
-
-            title:title,
-
-            description:description,
-
-            embedCode:embedCode,
-
-            createdAt:new Date()
-
+          title: title,
+          country: country,
+          date: date,
+          year: new Date(date).getFullYear(),
+          embedCode: embedCode,
+          createdAt: new Date()
         });
-
         alert('Post Uploaded Successfully');
-
         window.location.href = "gallery.html";
-
-    }
-
-    catch(error){
-
+      }
+      catch(error){
         console.log(error);
-
         alert('Error Uploading Post');
+      }
 
     }
 
-}
-
-</script>
+  </script>
 
 </body>
 </html>
